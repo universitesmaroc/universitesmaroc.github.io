@@ -19,9 +19,9 @@ SITES = [
 
 TYPES = {
     "مباراة": ["concours", "recrutement", "مباراة", "مباريات", "توظيف", "المترشحين", "الترشيح", "inscription", "التسجيل"],
-    "امتحان": ["examen", "امتحان", "الامتحانات", "rattrapage"],
+    "امتحان": ["examen", "امتحان", "الامتحانات", "rattrapage", "exam"],
     "ندوة": ["séminaire", "colloque", "congrès", "conférence", "forum", "ندوة", "لقاء علمي", "مؤتمر"],
-    "منحة": ["bourse", "erasmus", "منحة"],
+    "منحة": ["bourse", "erasmus", "منحة", "scholarship"],
 }
 
 def type_info(texte):
