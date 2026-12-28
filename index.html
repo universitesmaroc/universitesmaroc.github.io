@@ -1,30 +1,90 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>أخبار الجامعات</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أخبار الجامعات المغربية</title>
 <style>
-body{font-family:sans-serif;max-width:800px;margin:auto;padding:10px}
-.item{border-bottom:1px solid #ddd;padding:8px 0}
-.tag{background:#eef;padding:2px 6px;border-radius:4px;font-size:12px}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:#f4f6fb;color:#1f2937}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:26px}
+header p{margin:0;opacity:.85;font-size:14px}
+.wrap{max-width:860px;margin:auto;padding:16px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#q{flex:1;min-width:200px;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px}
+.filtres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filtres button{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.filtres button.actif{background:#2563eb;color:#fff;border-color:#2563eb}
+#compte{font-size:13px;color:#6b7280;margin-bottom:8px}
+.carte{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .1s}
+.carte:hover{transform:translateY(-2px)}
+.haut{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600}
+.مباراة{background:#dcfce7;color:#166534}
+.امتحان{background:#fee2e2;color:#991b1b}
+.ندوة{background:#e0e7ff;color:#3730a3}
+.منحة{background:#fef3c7;color:#92400e}
+.أخرى{background:#f3f4f6;color:#374151}
+.univ{font-size:13px;color:#6b7280}
+.carte a{color:#111827;text-decoration:none;font-size:16px;line-height:1.5}
+.carte a:hover{color:#2563eb}
+.vide{text-align:center;color:#6b7280;padding:40px}
+footer{text-align:center;font-size:12px;color:#9ca3af;padding:20px}
+</style>
+</head>
 <body>
-<h1>أخبار الجامعات المغربية</h1>
-<input id="q" placeholder="قلب..." oninput="afficher()">
-<select id="t" onchange="afficher()">
-  <option value="">الكل</option><option>مباراة</option><option>امتحان</option><option>ندوة</option><option>أخرى</option>
-</select>
-<div id="liste"></div>
+<header>
+  <h1>🎓 أخبار الجامعات المغربية</h1>
+  <p>المباريات، الامتحانات والندوات فبلاصة وحدة، كتجدد 3 مرات فالنهار</p>
+</header>
+<div class="wrap">
+  <div class="barre"><input id="q" placeholder="قلب على خبر ولا جامعة..." oninput="afficher()"></div>
+  <div class="filtres" id="filtres"></div>
+  <div id="compte"></div>
+  <div id="liste"><div class="vide">كنحملو الأخبار...</div></div>
+</div>
+<footer>المعلومات مأخوذة من المواقع الرسمية ديال الجامعات. ديما تأكد من الموقع الأصلي.</footer>
 <script>
-let data = [];
-fetch("data.json?v=" + Date.now()).then(r => r.json()).then(d => { data = d; afficher(); });
+const TYPES = ["الكل", "مباراة", "امتحان", "ندوة", "منحة", "أخرى"];
+let data = [], typeChoisi = "الكل";
+
+function nettoyer(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function boutons() {
+  document.getElementById("filtres").innerHTML = TYPES.map(t =>
+    `<button class="${t === typeChoisi ? "actif" : ""}" onclick="choisir('${t}')">${t}</button>`
+  ).join("");
+}
+
+function choisir(t) { typeChoisi = t; boutons(); afficher(); }
+
 function afficher() {
   const q = document.getElementById("q").value.toLowerCase();
-  const t = document.getElementById("t").value;
-  document.getElementById("liste").innerHTML = data
-    .filter(i => (!t || i.type === t) && (i.titre + i.universite).toLowerCase().includes(q))
-    .map(i => `<div class="item"><span class="tag">${i.type}</span> <b>${i.universite}</b><br><a href="${i.lien}" target="_blank">${i.titre}</a></div>`)
-    .join("");
+  const res = data.filter(i =>
+    (typeChoisi === "الكل" || i.type === typeChoisi) &&
+    (i.titre + " " + i.universite).toLowerCase().includes(q)
+  );
+  document.getElementById("compte").textContent = res.length + " خبر";
+  document.getElementById("liste").innerHTML = res.length ? res.map(i => `
+    <div class="carte">
+      <div class="haut">
+        <span class="tag ${nettoyer(i.type)}">${nettoyer(i.type)}</span>
+        <span class="univ">${nettoyer(i.universite)}</span>
+      </div>
+      <a href="${nettoyer(i.lien)}" target="_blank" rel="noopener">${nettoyer(i.titre)}</a>
+    </div>`).join("") : '<div class="vide">ما كاين حتى خبر</div>';
 }
+
+boutons();
+fetch("data.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => { data = d; afficher(); })
+  .catch(() => { document.getElementById("liste").innerHTML = '<div class="vide">ما قدرناش نحملو الأخبار</div>'; });
 </script>
-</body></html>
+</body>
+</html>
+
 
