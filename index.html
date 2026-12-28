@@ -16,7 +16,7 @@ body{font-family:sans-serif;max-width:800px;margin:auto;padding:10px}
 <div id="liste"></div>
 <script>
 let data = [];
-fetch("data.json").then(r => r.json()).then(d => { data = d; afficher(); });
+fetch("data.json?v=" + Date.now())..then(r => r.json()).then(d => { data = d; afficher(); });
 function afficher() {
   const q = document.getElementById("q").value.toLowerCase();
   const t = document.getElementById("t").value;
