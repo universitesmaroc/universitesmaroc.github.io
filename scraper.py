@@ -1,4 +1,5 @@
 import json, requests
+import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
 
@@ -12,6 +13,8 @@ SITES = [
      "motifs": ["/actualites/"], "segments": 3},
     {"nom": "Université Cadi Ayyad (Marrakech)", "url": "https://www.uca.ma/fr",
      "motifs": ["/fr/news/", "/fr/concours/"], "segments": 3},
+    # موقع فيه RSS: لائحة ديال الأخبار مصاوبة للبرامج، ما محتاجش motif
+    {"nom": "Université Ibn Tofail (Kénitra)", "rss": "https://www.uit.ac.ma/category/actualites/feed/"},
 ]
 
 TYPES = {
@@ -28,7 +31,26 @@ def type_info(texte):
             return nom
     return "أخرى"
 
+def lire_rss(site):
+    r = requests.get(site["rss"], timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    racine = ET.fromstring(r.content)
+    items = []
+    for it in racine.iter("item"):
+        titre = (it.findtext("title") or "").strip()
+        lien = (it.findtext("link") or "").strip()
+        if titre and lien:
+            items.append({
+                "universite": site["nom"],
+                "titre": titre,
+                "lien": lien,
+                "type": type_info(titre + " " + lien),
+            })
+    return items[:30]
+
 def lire_site(site):
+    if "rss" in site:
+        return lire_rss(site)
     r = requests.get(site["url"], timeout=30, headers={"User-Agent": "Mozilla/5.0"})
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
