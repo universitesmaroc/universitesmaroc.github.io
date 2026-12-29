@@ -80,7 +80,7 @@ def main():
             anciens = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         anciens = []
-          for i in anciens:
+    for i in anciens:
         i["type"] = type_info(i["titre"] + " " + i["lien"])
     vus = {i["lien"] for i in anciens}
     nouveaux = []
